@@ -1,0 +1,38 @@
+Software environment
+====================
+
+R version: >= 4.2 recommended.
+
+Packages used across the scripts in this repository (22 total), collected
+from the library() and require() calls in the source scripts:
+
+  - MuMIn
+  - amt
+  - blme
+  - broom.mixed
+  - callr
+  - ctmm
+  - doParallel
+  - dplyr
+  - foreach
+  - glmmTMB
+  - lme4
+  - lubridate
+  - patchwork
+  - purrr
+  - readr
+  - rnaturalearth
+  - sf
+  - splines
+  - suncalc
+  - terra
+  - tidyr
+  - tidyverse
+
+To record the exact environment used for a run, execute the following in R after
+running the analysis and paste the output below this line:
+
+    sessionInfo()
+
+----------------------------------------------------------------------
+(sessionInfo() output to be pasted here by the author before archiving)

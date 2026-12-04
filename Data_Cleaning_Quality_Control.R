@@ -1,4 +1,26 @@
 # =============================================================================
+# Data_Cleaning_Quality_Control.R
+#
+#   Clean and quality-control the raw GPS data.
+#
+# Pipeline stage: 1. Data cleaning  (see README.md for run order)
+#
+# Data are archived separately; see README.md for the Dryad DOI and
+# Expected_Data_Layout.md for the directory structure these paths assume.
+#
+# Author: Laurel Serieys
+# Code debugging and refactoring assistance: Anthropic's Claude
+# =============================================================================
+
+# --- Packages ----------------------------------------------------------------
+library(amt)
+library(dplyr)
+library(lubridate)
+library(readr)
+
+# --- Project configuration and shared functions -------------------------------
+source("Coyote_Config.R")
+# =============================================================================
 # Coyote GPS Data Quality Control
 # Purpose:
 #   Quality-control filtering of coyote GPS telemetry fixes before home-range
@@ -26,8 +48,8 @@
 #     dop        - dilution of precision reported by the GPS collar
 #
 # Outputs (written to OUTPUT_DIR):
-#   gps_qc.csv         - cleaned fixes: id, datetime_gmt, latitude, longitude
-#   gps_qc_summary.csv - number of fixes removed by each filter, per animal
+#   GPS_QC.csv         - cleaned fixes: id, datetime_gmt, latitude, longitude
+#   GPS_QC_Summary.csv - number of fixes removed by each filter, per animal
 #
 # Requirements:
 #   R (>= 4.1), amt, dplyr, lubridate, readr
@@ -41,14 +63,10 @@
 
 # ---- 1. SETUP ---------------------------------------------------------------
 
-  library(amt)
-  library(dplyr)
-  library(lubridate)
-  library(readr)
 
 
 # Paths are relative to the repository root. Edit to match your local layout.
-gps_data   <- file.path("data", "coyote_gps.csv")
+gps_data   <- file.path("data", "Coyote_GPS.csv")
 OUTPUT_DIR <- "output"
 
 # Time zone of the datetime column in the input file.
@@ -56,8 +74,26 @@ OUTPUT_DIR <- "output"
 INPUT_TZ <- "UTC"
 
 # Coordinate reference systems.
-CRS_GEOGRAPHIC <- 4326   # WGS84 latitude/longitude
-CRS_PROJECTED  <- 32611  # WGS84 / UTM zone 11N (meters), for Los Angeles
+#
+# This script applies to every study area. CRS_GEOGRAPHIC is the CRS of the
+# input longitude/latitude columns and does not change. CRS_PROJECTED is only
+# used to put coordinates into metres so the speed and displacement filters
+# below work in sensible units -- set it to the UTM zone for the study area
+# being cleaned. Uncomment the line you need and comment out the rest.
+CRS_GEOGRAPHIC <- 4326   # WGS84 longitude/latitude (input coordinates)
+
+# CRS_PROJECTED <- 32616  # Atlanta      -- WGS84 / UTM zone 16N
+# CRS_PROJECTED <- 32616  # Chicago      -- WGS84 / UTM zone 16N
+# CRS_PROJECTED <- 32613  # Denver       -- WGS84 / UTM zone 13N
+# CRS_PROJECTED <- 32612  # Edmonton     -- WGS84 / UTM zone 12N
+# CRS_PROJECTED <- 32617  # GA-SC        -- WGS84 / UTM zone 17N
+CRS_PROJECTED   <- 32611  # Los Angeles  -- WGS84 / UTM zone 11N
+# CRS_PROJECTED <- 32617  # Ohio         -- WGS84 / UTM zone 17N
+# CRS_PROJECTED <- 32618  # PEC          -- WGS84 / UTM zone 18N
+
+# Note: the Chicago RSF coordinate columns are stored in EPSG:26716
+# (NAD27 / UTM zone 16N), but the Chicago home ranges are built in 32616.
+# Either is metric and fine for the filters here.
 
 # Filter thresholds.
 MAX_DOP            <- 10   # fixes are retained only if DOP < MAX_DOP
@@ -222,8 +258,8 @@ clean_df <- bind_rows(lapply(qc_results, `[[`, "track")) %>%
 
 qc_summary <- bind_rows(lapply(qc_results, `[[`, "summary"))
 
-write_csv(clean_df,   file.path(OUTPUT_DIR, "gps_qc.csv"))
-write_csv(qc_summary, file.path(OUTPUT_DIR, "gps_qc_summary.csv"))
+write_csv(clean_df,   file.path(OUTPUT_DIR, "GPS_QC.csv"))
+write_csv(qc_summary, file.path(OUTPUT_DIR, "GPS_QC_Summary.csv"))
 
 message("Done. ", nrow(clean_df), " fixes from ", nrow(qc_summary),
         " animals written to ", OUTPUT_DIR)
