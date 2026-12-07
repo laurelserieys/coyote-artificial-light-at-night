@@ -1,7 +1,9 @@
 # Expected data layout
 
 The scripts build every path from the roots defined in `Coyote_Config.R`.
-Set those roots, then recreate the structure below from the Dryad archive.
+Set those roots, then recreate the structure below. The RSF datasets come from the
+Dryad archive; the raster layers are not distributed and must be obtained from the
+original sources named in the covariate dictionary in `README.md`.
 
 ```
 <project_root>/                      # Coyote_Config.R: project_root
